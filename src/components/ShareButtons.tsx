@@ -1,7 +1,3 @@
-"use client";
-
-import { useState } from "react";
-
 type Props = {
   title: string;
   url: string;
@@ -13,29 +9,6 @@ const buttonClass =
   "inline-flex items-center gap-2 rounded-full border border-black/12 bg-white px-4 py-2 text-[13px] font-medium transition hover:border-black";
 
 export default function ShareButtons({ title, url, imageUrl, id = "share-buttons" }: Props) {
-  const [instagramMessage, setInstagramMessage] = useState("");
-
-  async function shareToInstagram() {
-    setInstagramMessage("");
-    if (navigator.share) {
-      try {
-        await navigator.share({ title, text: `${title} — AI prompt`, url });
-      } catch (error) {
-        if (error instanceof DOMException && error.name === "AbortError") return;
-        setInstagramMessage("Sharing failed. Please try again.");
-      }
-      return;
-    }
-
-    try {
-      await navigator.clipboard.writeText(url);
-      setInstagramMessage("Link copied. Paste it into your Instagram post or story.");
-    } catch {
-      setInstagramMessage("Copy this page URL to share it on Instagram.");
-    }
-    window.open("https://www.instagram.com/", "_blank", "noopener,noreferrer");
-  }
-
   return (
     <div id={id}>
       <div id={`${id}-row`} className="mt-6 flex flex-wrap items-center gap-2">
@@ -65,26 +38,7 @@ export default function ShareButtons({ title, url, imageUrl, id = "share-buttons
           </svg>
           Pin it
         </a>
-        <button
-          id={`${id}-instagram`}
-          type="button"
-          onClick={shareToInstagram}
-          className={buttonClass}
-          aria-label="Share on Instagram"
-        >
-          <svg id={`${id}-instagram-icon`} viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-            <rect x="3" y="3" width="18" height="18" rx="5" />
-            <circle cx="12" cy="12" r="4" />
-            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
-          </svg>
-          Share on Instagram
-        </button>
       </div>
-      {instagramMessage && (
-        <p id={`${id}-instagram-status`} className="mt-2 text-xs text-neutral-500" role="status">
-          {instagramMessage}
-        </p>
-      )}
     </div>
   );
 }
