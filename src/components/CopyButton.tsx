@@ -8,9 +8,10 @@ type Props = {
   label?: string;
   size?: "md" | "lg";
   variant?: "dark" | "light" | "outline";
+  id?: string;
 };
 
-export default function CopyButton({ text, promptId, label = "Copy Prompt", size = "md", variant = "dark" }: Props) {
+export default function CopyButton({ text, promptId, label = "Copy Prompt", size = "md", variant = "dark", id = "copy-button" }: Props) {
   const [state, setState] = useState<"idle" | "copied" | "error">("idle");
 
   async function copy() {
@@ -54,6 +55,7 @@ export default function CopyButton({ text, promptId, label = "Copy Prompt", size
 
   return (
     <button
+      id={id}
       type="button"
       onClick={copy}
       aria-live="polite"
@@ -63,7 +65,7 @@ export default function CopyButton({ text, promptId, label = "Copy Prompt", size
     >
       {state === "copied" ? (
         <>
-          <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} aria-hidden="true">
+          <svg id={`${id}-check-icon`} className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="m5 13 4 4L19 7" />
           </svg>
           Copied!
@@ -72,7 +74,7 @@ export default function CopyButton({ text, promptId, label = "Copy Prompt", size
         "Copy failed — select manually"
       ) : (
         <>
-          <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+          <svg id={`${id}-copy-icon`} className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M8 8h10v12H8zM6 8V6a2 2 0 0 1 2-2h10" />
           </svg>
           {label}

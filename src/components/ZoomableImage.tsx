@@ -11,6 +11,7 @@ type Props = {
   sizes: string;
   priority?: boolean;
   roundedClassName?: string;
+  id?: string;
 };
 
 export default function ZoomableImage({
@@ -21,6 +22,7 @@ export default function ZoomableImage({
   sizes,
   priority = false,
   roundedClassName = "rounded-2xl",
+  id = "zoomable-image",
 }: Props) {
   const [isZoomed, setIsZoomed] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -46,14 +48,16 @@ export default function ZoomableImage({
 
   return (
     <>
-      <figure className={`overflow-hidden ${roundedClassName} bg-[#e9e9ee]`}>
+      <figure id={id} className={`overflow-hidden ${roundedClassName} bg-[#e9e9ee]`}>
         <button
+          id={`${id}-trigger`}
           type="button"
           className="block w-full cursor-zoom-in"
           onClick={() => setIsZoomed(true)}
           aria-label={`Enlarge image: ${alt}`}
         >
           <Image
+            id={`${id}-img`}
             src={src}
             alt={alt}
             width={width}
@@ -67,24 +71,28 @@ export default function ZoomableImage({
       </figure>
       {isZoomed && (
         <div
+          id={`${id}-modal`}
           className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4"
           role="dialog"
           aria-modal="true"
           aria-label={`Enlarged image: ${alt}`}
         >
           <button
+            id={`${id}-modal-backdrop`}
             type="button"
             className="absolute inset-0 cursor-zoom-out"
             onClick={() => setIsZoomed(false)}
             aria-label="Close enlarged image"
           />
           <button
+            id={`${id}-modal-image-button`}
             type="button"
             className="relative z-10 cursor-zoom-out"
             onClick={() => setIsZoomed(false)}
             aria-label="Close enlarged image"
           >
             <Image
+              id={`${id}-modal-img`}
               src={src}
               alt={alt}
               width={width}
@@ -95,6 +103,7 @@ export default function ZoomableImage({
             />
           </button>
           <button
+            id={`${id}-modal-close`}
             type="button"
             ref={closeButtonRef}
             className="absolute right-4 top-4 z-20 rounded-full bg-white/15 px-4 py-2 text-sm font-medium text-white transition hover:bg-white/25"

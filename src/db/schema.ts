@@ -128,6 +128,7 @@ export const images = pgTable(
     height: integer("height"),
     aspectRatio: real("aspect_ratio"),
     format: varchar("format", { length: 20 }),
+    generatorModel: varchar("generator_model", { length: 40 }),
     altText: text("alt_text"),
     sortOrder: integer("sort_order").notNull().default(0),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),

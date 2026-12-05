@@ -45,12 +45,13 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
   ]);
 
   return (
-    <div>
-      <PageHero eyebrow="Category" title={cat.name} description={cat.description || undefined} count={total} />
-      <div className="mx-auto max-w-[1600px] px-4 py-8 sm:px-6">
-        <Gallery items={items} eagerCount={4} emptyTitle={`No visuals in ${cat.name} yet`} emptyHint="New shoots are added regularly." />
+    <div id={`category-detail-page-${cat.slug}`}>
+      <PageHero id={`category-detail-hero-${cat.slug}`} eyebrow="Category" title={cat.name} description={cat.description || undefined} count={total} />
+      <div id={`category-detail-content-${cat.slug}`} className="mx-auto max-w-[1600px] px-4 py-8 sm:px-6">
+        <Gallery id={`category-detail-gallery-${cat.slug}`} items={items} eagerCount={4} emptyTitle={`No visuals in ${cat.name} yet`} emptyHint="New shoots are added regularly." />
       </div>
       <script
+        id={`category-detail-jsonld-${cat.slug}`}
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify({
