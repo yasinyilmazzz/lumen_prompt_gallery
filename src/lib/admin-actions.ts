@@ -14,6 +14,7 @@ import {
   sessionMaxAge,
 } from "@/lib/auth";
 import { deriveThumbnailUrl } from "@/lib/cloudinary";
+import { isValidGeneratorModel } from "@/lib/generator-models";
 import { slugify } from "@/lib/utils";
 
 type Result<T = { id: string }> = { ok: true; data: T } | { ok: false; error: string };
@@ -218,6 +219,15 @@ export async function deleteTag(id: string): Promise<Result<{ ok: boolean }>> {
 }
 
 // ---------------------------------------------------------------- prompts
+export type StagedImageInput = {
+  imageUrl: string;
+  altText?: string;
+  width?: number | null;
+  height?: number | null;
+  cloudinaryPublicId?: string | null;
+  generatorModel: string;
+};
+
 export type PromptInput = {
   id?: string;
   title: string;
@@ -231,6 +241,7 @@ export type PromptInput = {
   seoTitle?: string;
   seoDescription?: string;
   tagNames?: string[];
+  stagedImages?: StagedImageInput[];
 };
 
 export async function upsertPrompt(input: PromptInput): Promise<Result> {
@@ -300,6 +311,25 @@ export async function upsertPrompt(input: PromptInput): Promise<Result> {
       prompt: promptText,
       negativePrompt: base.negativePrompt,
     });
+
+    if (input.stagedImages && input.stagedImages.length > 0) {
+      for (const [idx, img] of input.stagedImages.entries()) {
+        const url = img.imageUrl.trim();
+        if (!url) continue;
+        await db.insert(images).values({
+          promptId,
+          imageUrl: url,
+          thumbnailUrl: deriveThumbnailUrl(url),
+          cloudinaryPublicId: img.cloudinaryPublicId ?? null,
+          width: img.width ?? null,
+          height: img.height ?? null,
+          aspectRatio: img.width && img.height ? img.width / img.height : null,
+          generatorModel: isValidGeneratorModel(img.generatorModel) ? img.generatorModel : "others",
+          altText: img.altText?.trim() || null,
+          sortOrder: idx,
+        });
+      }
+    }
   }
 
   // Sync prompt-level tags across all images of this prompt
@@ -362,12 +392,14 @@ export async function addImageToPrompt(input: {
   width?: number | null;
   height?: number | null;
   cloudinaryPublicId?: string | null;
+  generatorModel?: string | null;
 }): Promise<Result> {
   await requireAdmin();
   const url = input.imageUrl.trim();
   if (!url) return { ok: false, error: "Image URL is required." };
   const existing = await db.select({ sortOrder: images.sortOrder }).from(images).where(eq(images.promptId, input.promptId));
   const nextOrder = existing.reduce((m, r) => Math.max(m, r.sortOrder), -1) + 1;
+  const generatorModel = isValidGeneratorModel(input.generatorModel) ? input.generatorModel : "others";
   const [row] = await db
     .insert(images)
     .values({
@@ -378,6 +410,7 @@ export async function addImageToPrompt(input: {
       width: input.width ?? null,
       height: input.height ?? null,
       aspectRatio: input.width && input.height ? input.width / input.height : null,
+      generatorModel,
       altText: input.altText?.trim() || null,
       sortOrder: nextOrder,
     })
@@ -388,7 +421,7 @@ export async function addImageToPrompt(input: {
 
 export async function updateImage(
   id: string,
-  input: { altText?: string; sortOrder?: number }
+  input: { altText?: string; sortOrder?: number; generatorModel?: string | null }
 ): Promise<Result<{ ok: boolean }>> {
   await requireAdmin();
   await db
@@ -396,6 +429,9 @@ export async function updateImage(
     .set({
       ...(input.altText !== undefined ? { altText: input.altText.trim() || null } : {}),
       ...(input.sortOrder !== undefined ? { sortOrder: input.sortOrder } : {}),
+      ...(input.generatorModel !== undefined
+        ? { generatorModel: isValidGeneratorModel(input.generatorModel) ? input.generatorModel : "others" }
+        : {}),
     })
     .where(eq(images.id, id));
   revalidateAll();

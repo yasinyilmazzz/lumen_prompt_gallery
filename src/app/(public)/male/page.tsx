@@ -25,26 +25,27 @@ export default async function MalePage({
   ]);
 
   return (
-    <div>
+    <div id="male-page">
       <PageHero
+        id="male-hero"
         eyebrow="Male muses"
         title="Masculine frames, cinematic prompts"
         description="Menswear editorials, noir portraits and urban stories — all built on consistent male models. Open any frame to copy its prompt."
         count={total}
       />
-      <div className="mx-auto max-w-[1600px] px-4 py-8 sm:px-6">
-        <div className="thin-scroll flex items-center gap-2 overflow-x-auto pb-1" role="group" aria-label="Category filter">
-          <FilterPill href="/male" active={!category}>
+      <div id="male-content" className="mx-auto max-w-[1600px] px-4 py-8 sm:px-6">
+        <div id="male-category-filters" className="thin-scroll flex items-center gap-2 overflow-x-auto pb-1" role="group" aria-label="Category filter">
+          <FilterPill id="male-filter-category-all" href="/male" active={!category}>
             Every category
           </FilterPill>
           {categories.map((c) => (
-            <FilterPill key={c.id} href={`/male?category=${c.slug}`} active={category === c.slug}>
+            <FilterPill id={`male-filter-category-${c.slug}`} key={c.id} href={`/male?category=${c.slug}`} active={category === c.slug}>
               {c.name}
             </FilterPill>
           ))}
         </div>
-        <div className="mt-8">
-          <Gallery items={items} eagerCount={4} emptyTitle="No male visuals yet" emptyHint="New shoots are added regularly — check the full explore page." />
+        <div id="male-gallery-wrap" className="mt-8">
+          <Gallery id="male-gallery" items={items} eagerCount={4} emptyTitle="No male visuals yet" emptyHint="New shoots are added regularly — check the full explore page." />
         </div>
       </div>
     </div>

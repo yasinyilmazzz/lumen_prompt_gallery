@@ -29,10 +29,10 @@ export default async function TagPage({ params }: { params: Promise<{ slug: stri
   ]);
 
   return (
-    <div>
-      <PageHero eyebrow="Tag" title={`#${tag.name}`} description={`Every frame carrying the “${tag.name}” mood.`} count={total} />
-      <div className="mx-auto max-w-[1600px] px-4 py-8 sm:px-6">
-        <Gallery items={items} eagerCount={4} emptyTitle={`Nothing tagged “${tag.name}” yet`} emptyHint="Try another tag from the tags page." />
+    <div id={`tag-detail-page-${tag.slug}`}>
+      <PageHero id={`tag-detail-hero-${tag.slug}`} eyebrow="Tag" title={`#${tag.name}`} description={`Every frame carrying the “${tag.name}” mood.`} count={total} />
+      <div id={`tag-detail-content-${tag.slug}`} className="mx-auto max-w-[1600px] px-4 py-8 sm:px-6">
+        <Gallery id={`tag-detail-gallery-${tag.slug}`} items={items} eagerCount={4} emptyTitle={`Nothing tagged “${tag.name}” yet`} emptyHint="Try another tag from the tags page." />
       </div>
     </div>
   );

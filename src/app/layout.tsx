@@ -41,19 +41,21 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+    <html id="root-html" lang="en">
+      <head id="root-head">
+        <link id="font-preconnect-googleapis" rel="preconnect" href="https://fonts.googleapis.com" />
+        <link id="font-preconnect-gstatic" rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
+          id="font-stylesheet-google"
           href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap"
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen bg-[#fafafb] text-[#101012] antialiased">
+      <body id="root-body" className="min-h-screen bg-[#fafafb] text-[#101012] antialiased">
         {children}
         <Analytics />
         <script
+          id="root-website-jsonld"
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
